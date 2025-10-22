@@ -1,0 +1,669 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>IRCTC Booking Date Calculator</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="https://img.icons8.com/ios-filled/32/239/train.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="https://img.icons8.com/ios-filled/16/239/train.png">
+  <link rel="apple-touch-icon" href="https://img.icons8.com/ios-filled/180/239/train.png">
+  <style>
+    :root {
+      --irctc-yellow: #ffdc4d;
+    }
+
+    body {
+      font-family: 'Poppins', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background: linear-gradient(135deg, #1e3c72, #2a5298);
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      margin: 0;
+      text-align: center;
+      padding: 20px;
+      box-sizing: border-box;
+      overflow-x: hidden;
+      width: 100%;
+    }
+
+    html {
+      overflow-x: hidden;
+      width: 100%;
+    }
+
+    .today-short {
+      font-size: 1em;
+      margin-bottom: 25px;
+      color: #e0f7fa;
+      font-weight: 500;
+      max-width: 700px;
+      line-height: 1.5em;
+    }
+
+    .highlight-line {
+      font-size: 1.6em;
+      font-weight: 800;
+      color: var(--irctc-yellow);
+      background: rgba(0, 0, 0, 0.5);
+      padding: 12px 25px;
+      border-radius: 10px;
+      margin-bottom: 18px;
+      display: inline-block;
+      white-space: nowrap;
+      overflow: visible;
+      box-shadow: 0 0 15px var(--irctc-yellow);
+      animation: scrollRightToLeft 15s linear infinite;
+      box-sizing: border-box;
+      width: max-content;
+      min-width: 100%;
+    }
+
+    @keyframes scrollRightToLeft {
+      0% { transform: translateX(100%); }
+      100% { transform: translateX(-100%); }
+    }
+
+    /* Alternative static display for very small screens */
+    @media (max-width: 320px) {
+      .highlight-line {
+        animation: none;
+        white-space: normal;
+        text-align: center;
+        padding: 8px 10px;
+        font-size: 0.95em;
+        line-height: 1.3;
+      }
+    }
+
+    /* Pause animation on hover for better readability */
+    .highlight-line:hover {
+      animation-play-state: paused;
+    }
+
+    .container {
+      background: rgba(255, 255, 255, 0.15);
+      backdrop-filter: blur(12px);
+      border-radius: 16px;
+      padding: 40px;
+      max-width: 500px;
+      width: 100%;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      overflow: visible;
+    }
+
+    /* Reset icon positioned strictly top-right inside the card */
+    .reset-btn {
+      position: absolute;
+      top: 15px;
+      right: 15px;
+      background: transparent;
+      border: none;
+      font-size: 1.4em;
+      cursor: pointer;
+      color: var(--irctc-yellow);
+      transition: transform 0.3s ease, color 0.3s ease;
+      z-index: 10;
+      width: 30px;
+      height: 30px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .reset-btn:hover {
+      color: #fff;
+      transform: rotate(180deg) scale(1.1);
+    }
+
+    h1 {
+      font-size: 1.8em;
+      margin-bottom: 15px;
+      color: var(--irctc-yellow);
+      text-shadow: 0 0 8px var(--irctc-yellow);
+      white-space: normal;
+      overflow: visible;
+      text-align: center;
+      line-height: 1.2;
+      word-wrap: break-word;
+      hyphens: auto;
+    }
+
+    label {
+      display: block;
+      font-size: 1em;
+      margin-bottom: 8px;
+    }
+
+    input[type="date"], button {
+      width: 100%;
+      padding: 12px;
+      border-radius: 8px;
+      border: none;
+      font-size: 1em;
+      margin-bottom: 20px;
+      box-sizing: border-box;
+    }
+
+    input[type="date"] {
+      color: #333;
+      background: #fff;
+    }
+
+    button {
+      font-weight: bold;
+      background: #555;
+      color: #ddd;
+      cursor: not-allowed;
+      transition: background 0.3s ease, transform 0.2s ease;
+    }
+
+    button.enabled {
+      background: var(--irctc-yellow);
+      color: #000;
+      cursor: pointer;
+    }
+
+    button.enabled:hover {
+      transform: scale(1.03);
+    }
+
+    .result {
+      margin-top: 20px;
+      background: rgba(255, 255, 255, 0.2);
+      padding: 15px;
+      border-radius: 8px;
+      font-size: 1.1em;
+      line-height: 1.4em;
+      word-wrap: break-word;
+    }
+
+    .calendar-btn {
+      margin-top: 10px;
+      background: var(--irctc-yellow);
+      color: #000;
+      font-weight: 600;
+      padding: 8px 12px;
+      border-radius: 6px;
+      border: none;
+      cursor: pointer;
+      transition: background 0.3s ease;
+    }
+
+    .calendar-btn:hover {
+      background: #ffd633;
+    }
+
+    /* Modal styles */
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.7);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      backdrop-filter: blur(5px);
+    }
+
+    .modal-content {
+      background: rgba(255, 255, 255, 0.15);
+      backdrop-filter: blur(12px);
+      border-radius: 16px;
+      padding: 30px;
+      max-width: 400px;
+      width: 90%;
+      max-height: 80vh;
+      overflow-y: auto;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+      position: relative;
+      animation: modalSlideIn 0.3s ease-out;
+    }
+
+    @media (max-width: 480px) {
+      .modal-content {
+        padding: 20px;
+        width: 95%;
+        max-height: 85vh;
+      }
+      
+      .modal-title {
+        font-size: 1.1em;
+      }
+      
+      .calendar-option {
+        padding: 10px 12px;
+        font-size: 0.9em;
+      }
+    }
+
+    @keyframes modalSlideIn {
+      from {
+        opacity: 0;
+        transform: scale(0.8) translateY(-20px);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+
+    .modal-title {
+      font-size: 1.3em;
+      font-weight: bold;
+      color: var(--irctc-yellow);
+      margin: 0;
+    }
+
+    .close-btn {
+      background: none;
+      border: none;
+      font-size: 1.5em;
+      color: #fff;
+      cursor: pointer;
+      padding: 5px;
+      border-radius: 50%;
+      width: 30px;
+      height: 30px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.3s ease;
+    }
+
+    .close-btn:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    .calendar-options {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .calendar-option {
+      color: #fff;
+      text-decoration: none;
+      padding: 12px 16px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      transition: all 0.3s ease;
+      font-weight: 500;
+    }
+
+    .calendar-icon {
+      width: 24px;
+      height: 24px;
+      background-size: contain;
+      background-repeat: no-repeat;
+      background-position: center;
+      flex-shrink: 0;
+    }
+
+    .calendar-option:hover {
+      transform: translateX(5px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    }
+
+    .google-calendar {
+      background: rgba(66, 133, 244, 0.2);
+      border: 1px solid rgba(66, 133, 244, 0.3);
+    }
+
+    .google-calendar:hover {
+      background: rgba(66, 133, 244, 0.3);
+    }
+
+    .outlook-calendar {
+      background: rgba(0, 120, 212, 0.2);
+      border: 1px solid rgba(0, 120, 212, 0.3);
+    }
+
+    .outlook-calendar:hover {
+      background: rgba(0, 120, 212, 0.3);
+    }
+
+    .yahoo-calendar {
+      background: rgba(124, 58, 237, 0.2);
+      border: 1px solid rgba(124, 58, 237, 0.3);
+    }
+
+    .yahoo-calendar:hover {
+      background: rgba(124, 58, 237, 0.3);
+    }
+
+    .apple-calendar {
+      background: rgba(255, 255, 255, 0.15);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+    }
+
+    .apple-calendar:hover {
+      background: rgba(255, 255, 255, 0.25);
+    }
+
+    footer {
+      margin-top: 25px;
+      font-size: 0.8em;
+      color: #eaeaea;
+      text-align: center;
+    }
+
+    /* Enhanced responsive design */
+    @media (max-width: 768px) {
+      .container {
+        padding: 30px 20px;
+        max-width: 90vw;
+        margin: 0 10px;
+      }
+      
+      h1 {
+        font-size: 1.5em;
+        margin-bottom: 20px;
+      }
+      
+      .highlight-line {
+        font-size: 1.3em;
+        padding: 10px 20px;
+        margin-bottom: 15px;
+        animation-duration: 12s;
+      }
+      
+      .today-short {
+        font-size: 0.9em;
+        padding: 0 10px;
+      }
+      
+      .reset-btn {
+        top: 12px;
+        right: 12px;
+        font-size: 1.3em;
+      }
+      
+      input[type="date"], button {
+        padding: 14px 12px;
+        font-size: 1.1em;
+      }
+      
+      .result {
+        font-size: 1em;
+        padding: 12px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      body {
+        padding: 10px;
+      }
+      
+      .container {
+        padding: 20px 15px;
+        max-width: 95vw;
+        margin: 0 5px;
+      }
+      
+      h1 {
+        font-size: 1.3em;
+        line-height: 1.3;
+      }
+      
+      .highlight-line {
+        font-size: 1.1em;
+        padding: 8px 15px;
+        animation-duration: 10s;
+      }
+      
+      .today-short {
+        font-size: 0.85em;
+        line-height: 1.4;
+      }
+      
+      input[type="date"], button {
+        padding: 12px 10px;
+        font-size: 1em;
+      }
+      
+      .result {
+        font-size: 0.95em;
+        padding: 10px;
+      }
+      
+      .calendar-btn {
+        padding: 10px 12px;
+        font-size: 0.9em;
+      }
+    }
+
+    @media (max-width: 360px) {
+      h1 {
+        font-size: 1.2em;
+      }
+      
+      .highlight-line {
+        font-size: 1em;
+        padding: 6px 12px;
+      }
+      
+      .today-short {
+        font-size: 0.8em;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="highlightLine" class="highlight-line"></div>
+  <div id="todayShort" class="today-short"></div>
+
+  <div class="container">
+    <button id="resetBtn" class="reset-btn" title="Reset">&#x21bb;</button>
+    <h1>IRCTC Booking Date Calculator</h1>
+    <label for="travelDate">Select Date of Journey</label>
+    <input id="travelDate" type="date" />
+    <button id="calcBtn" disabled>Get Booking Open Date</button>
+    <div id="output" class="result" style="display:none"></div>
+  </div>
+
+  <footer>© 2025 IRCTC Booking Date Calculator . Vedya Anaparthi</footer>
+
+  <script>
+    function fmtDate(d) {
+      const pad = n => String(n).padStart(2, '0');
+      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+    }
+
+    function readable(d) {
+      return d.toDateString();
+    }
+
+    function addToCalendar(bookingDate, journeyDate) {
+      // Format dates for calendar
+      const formatCalendarDate = (date) => {
+        const year = date.getFullYear();
+        const month = String(date.getMonth() + 1).padStart(2, '0');
+        const day = String(date.getDate()).padStart(2, '0');
+        const hours = String(date.getHours()).padStart(2, '0');
+        const minutes = String(date.getMinutes()).padStart(2, '0');
+        const seconds = String(date.getSeconds()).padStart(2, '0');
+        return `${year}${month}${day}T${hours}${minutes}${seconds}`;
+      };
+
+      const startDate = formatCalendarDate(bookingDate);
+      const endDate = formatCalendarDate(new Date(bookingDate.getTime() + 30 * 60000)); // 30 minutes duration
+      
+      const title = 'IRCTC Booking Opens';
+      const description = `IRCTC ticket booking opens for journey date: ${journeyDate.toDateString()}`;
+      const location = 'IRCTC Website';
+
+      // Create Google Calendar URL
+      const googleCalendarUrl = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(title)}&dates=${startDate}/${endDate}&details=${encodeURIComponent(description)}&location=${encodeURIComponent(location)}`;
+
+      // Create Outlook Calendar URL
+      const outlookCalendarUrl = `https://outlook.live.com/calendar/0/deeplink/compose?subject=${encodeURIComponent(title)}&startdt=${startDate}&enddt=${endDate}&body=${encodeURIComponent(description)}&location=${encodeURIComponent(location)}`;
+
+      // Create Yahoo Calendar URL
+      const yahooCalendarUrl = `https://calendar.yahoo.com/?v=60&view=d&type=20&title=${encodeURIComponent(title)}&st=${startDate}&et=${endDate}&desc=${encodeURIComponent(description)}&in_loc=${encodeURIComponent(location)}`;
+
+      // Create Apple Calendar URL (ICS format)
+      const appleCalendarUrl = `data:text/calendar;charset=utf8,BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//IRCTC//Booking Reminder//EN
+BEGIN:VEVENT
+UID:${Date.now()}@irctc-booking.com
+DTSTAMP:${formatCalendarDate(new Date())}
+DTSTART:${startDate.replace(/[-:]/g, '').replace('T', 'T')}
+DTEND:${endDate.replace(/[-:]/g, '').replace('T', 'T')}
+SUMMARY:${title}
+DESCRIPTION:${description}
+LOCATION:${location}
+END:VEVENT
+END:VCALENDAR`;
+
+      // Create modal HTML
+      const modalHTML = `
+        <div class="modal-overlay" id="calendarModal">
+          <div class="modal-content">
+            <div class="modal-header">
+              <h3 class="modal-title">Choose Your Calendar</h3>
+              <button class="close-btn" id="closeModal">&times;</button>
+            </div>
+            <div class="calendar-options">
+              <a href="${googleCalendarUrl}" target="_blank" class="calendar-option google-calendar">
+                <div class="calendar-icon" style="background-image: url('https://img.icons8.com/color/24/google-logo.png')"></div>
+                <span>Google Calendar</span>
+              </a>
+              <a href="${outlookCalendarUrl}" target="_blank" class="calendar-option outlook-calendar">
+                <div class="calendar-icon" style="background-image: url('https://img.icons8.com/color/24/ut6gQeo5pNqf/microsoft-outlook-2019.png')"></div>
+                <span>Outlook Calendar</span>
+              </a>
+              <a href="${yahooCalendarUrl}" target="_blank" class="calendar-option yahoo-calendar">
+                <div class="calendar-icon" style="background-image: url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyMDAgMTc3LjgwMyI+PHBhdGggZD0iTTAgNDMuMjg0aDM4LjE0NGwyMi4yMTEgNTYuODIyIDIyLjUtNTYuODIySDk5Ljk5TDY0LjA3MSAxNzcuODAzSDI2LjY5NGwxNS4zMDgtMzUuNjQ1TDAuMDAxIDQzLjI4NHptMTYzLjIzNSA0NS40MDNIMTIxLjY0TDE1OC41NTggMCAyMDAgLjAwMnptLTMwLjY5OSA4LjQ4OGMxMi43NjIgMCAyMy4xMDggMTAuMzQ2IDIzLjEwOCAyMy4xMDZzLTEwLjM0NSAyMy4xMDYtMjMuMTA4IDIzLjEwNmEyMy4xMSAyMy4xMSAwIDAgMS0yMy4xMDQtMjMuMTA2IDIzLjExIDIzLjExIDAgMCAxIDIzLjEwNC0yMy4xMDZ6IiBmaWxsPSIjN0M0M0VGIj48L3BhdGg+PC9zdmc+')"></div>
+                <span>Yahoo Calendar</span>
+              </a>
+              <a href="${appleCalendarUrl}" download="irctc-booking-reminder.ics" class="calendar-option apple-calendar">
+                <div class="calendar-icon" style="background-image: url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyMDAgMjQ1LjY1NyI+PHBhdGggZD0iTTE2Ny4wODQgMTMwLjUxNGMtLjMwOC0zMS4wOTkgMjUuMzY0LTQ2LjAyMiAyNi41MTEtNDYuNzYxLTE0LjQyOS0yMS4xMDctMzYuOTEtMjQuMDA4LTQ0LjkyMS0yNC4zMzUtMTkuMTMtMS45MzEtMzcuMzIzIDExLjI3LTQ3LjA0MiAxMS4yNy05LjY5MiAwLTI0LjY3LTEwLjk4LTQwLjUzMi0xMC42ODktMjAuODQ5LjMwOC00MC4wNyAxMi4xMjYtNTAuODE4IDMwLjc5OS0yMS42NjEgMzcuNTgxLTUuNTQgOTMuMjgxIDE1LjU3MiAxMjMuNzU0IDEwLjMxMyAxNC45MjMgMjIuNjEyIDMxLjY4OCAzOC43NjQgMzEuMDg5IDE1LjU0OS0uNjEyIDIxLjQzMy0xMC4wNzMgNDAuMjQyLTEwLjA3M3MyNC4wODYgMTAuMDczIDQwLjU0NiA5Ljc1MWMxNi43MzctLjMwOCAyNy4zNC0xNS4yMTQgMzcuNTg1LTMwLjE4NyAxMS44NTUtMTcuMzE4IDE2LjcxNC0zNC4wNjQgMTcuMDA5LTM0LjkyNS0uMzcyLS4xNjgtMzIuNjM1LTEyLjUyNS0zMi45NjItNDkuNjhsLjA0NS0uMDEzem0tMzAuOTE3LTkxLjI4N0MxNDQuNzM1IDI4LjgzMiAxNTAuNTI0IDE0LjQwMiAxNDguOTQyIDBjLTEyLjM0NC41MDMtMjcuMzEzIDguMjI4LTM2LjE3NiAxOC42MDktNy45NTYgOS4yMTYtMTQuOTA2IDIzLjkwNC0xMy4wNDcgMzguMDExIDEzLjc4NiAxLjA3NSAyNy44NjItNy4wMDQgMzYuNDM0LTE3LjM3NnoiPjwvcGF0aD48L3N2Zz4K')"></div>
+                <span>Apple Calendar</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      `;
+
+      // Add modal to body
+      document.body.insertAdjacentHTML('beforeend', modalHTML);
+
+      // Add event listeners for modal
+      const modal = document.getElementById('calendarModal');
+      const closeBtn = document.getElementById('closeModal');
+
+      closeBtn.addEventListener('click', () => {
+        modal.remove();
+      });
+
+      // Close modal when clicking outside
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal) {
+          modal.remove();
+        }
+      });
+
+      // Close modal with Escape key
+      const handleEscape = (e) => {
+        if (e.key === 'Escape') {
+          modal.remove();
+          document.removeEventListener('keydown', handleEscape);
+        }
+      };
+      document.addEventListener('keydown', handleEscape);
+    }
+
+    function updateTodayInfo() {
+      const today = new Date();
+      const journeyDate = new Date(today);
+      journeyDate.setDate(journeyDate.getDate() + 60);
+
+      document.getElementById('highlightLine').textContent = `Today you can book tickets for journey dates up to ${journeyDate.toDateString()}.`;
+
+      document.getElementById('todayShort').innerHTML = `
+        The above date is calculated assuming the train starts from the originating station on the same day.<br><br>
+        Use this tool to find when you can start booking IRCTC tickets for any journey date. Add the booking date to your favourite calendar and get notified on your booking day.<br><br>
+        The train's departure date from the originating station should be entered as the <strong>Date of Journey</strong>.
+      `;
+    }
+
+    updateTodayInfo();
+
+    const travelInput = document.getElementById('travelDate');
+    const calcBtn = document.getElementById('calcBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    const output = document.getElementById('output');
+
+    const today = new Date();
+    const todayStr = fmtDate(today);
+    travelInput.min = todayStr;
+
+    travelInput.addEventListener('change', () => {
+      if (travelInput.value) {
+        calcBtn.disabled = false;
+        calcBtn.classList.add('enabled');
+        output.style.display = 'none';
+        output.innerHTML = '';
+      } else {
+        calcBtn.disabled = true;
+        calcBtn.classList.remove('enabled');
+      }
+    });
+
+    calcBtn.addEventListener('click', () => {
+      const inDate = travelInput.value;
+      output.style.display = 'block';
+
+      if (!inDate) {
+        output.innerHTML = '<strong style="color:#ffdddd">Please select a valid Date of Journey.</strong>';
+        return;
+      }
+
+      const parts = inDate.split('-');
+      const travel = new Date(parts[0], parts[1] - 1, parts[2]);
+
+      const bookingOpen = new Date(travel);
+      bookingOpen.setDate(bookingOpen.getDate() - 60);
+      bookingOpen.setHours(8, 0, 0, 0);
+
+      output.innerHTML = `
+        <div><strong style="color: var(--irctc-yellow)">Date of Journey:</strong> ${readable(travel)}</div>
+        <div style="margin-top:10px"><strong style="color: var(--irctc-yellow)">Booking Opens:</strong> ${readable(bookingOpen)} at 8:00 AM</div>
+        <button class="calendar-btn" id="calendarBtn">📅 Add to Calendar</button>
+      `;
+
+      document.getElementById('calendarBtn').addEventListener('click', () => {
+        addToCalendar(bookingOpen, travel);
+      });
+    });
+
+    resetBtn.addEventListener('click', () => {
+      travelInput.value = '';
+      calcBtn.disabled = true;
+      calcBtn.classList.remove('enabled');
+      output.style.display = 'none';
+      output.innerHTML = '';
+    });
+  </script>
+</body>
+</html>
